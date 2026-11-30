@@ -76,7 +76,7 @@
     "publint": "0.3.25",
     "simple-git-hooks": "2.14.0",
     "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "vitest": "5.1.1"
   },
   "simple-git-hooks": {
     "pre-commit": "npm run type:check",
