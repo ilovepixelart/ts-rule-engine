@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { RuleEngine } from '../src/index'
 
 import type { Rule } from '../src/index'
@@ -35,8 +35,8 @@ const incrementRule = (id: number | string, weight: number, delta: number): Rule
 })
 
 describe('RuleEngine properties', () => {
-  it('weight ordering — higher weight rules always fire first', () => {
-    fc.assert(
+  it('weight ordering — higher weight rules always fire first', async () => {
+    await fc.assert(
       fc.asyncProperty(fc.array(fc.tuple(fc.integer({ min: -10, max: 10 }), fc.integer({ min: 0, max: 100 })), { minLength: 1, maxLength: 15 }), async (weightSeeds) => {
         const fact: Fact = { counter: 0, touched: [] }
         const engine = new RuleEngine(fact, { ignoreFactChanges: true, logger: silentLogger })
@@ -62,8 +62,8 @@ describe('RuleEngine properties', () => {
     )
   })
 
-  it('ignoreFactChanges — each rule fires exactly once regardless of fact mutation', () => {
-    fc.assert(
+  it('ignoreFactChanges — each rule fires exactly once regardless of fact mutation', async () => {
+    await fc.assert(
       fc.asyncProperty(fc.array(fc.integer({ min: -5, max: 5 }), { minLength: 1, maxLength: 20 }), async (deltas) => {
         const fact: Fact = { counter: 0, touched: [] }
         const engine = new RuleEngine(fact, { ignoreFactChanges: true, logger: silentLogger })
@@ -79,8 +79,8 @@ describe('RuleEngine properties', () => {
     )
   })
 
-  it('maxIterations bounds the number of action invocations', () => {
-    fc.assert(
+  it('maxIterations bounds the number of action invocations', async () => {
+    await fc.assert(
       fc.asyncProperty(fc.integer({ min: 1, max: 10 }), fc.integer({ min: 1, max: 20 }), async (maxIterations, ruleCount) => {
         const fact: Fact = { counter: 0, touched: [] }
         const engine = new RuleEngine(fact, { maxIterations, logger: silentLogger })
@@ -95,8 +95,8 @@ describe('RuleEngine properties', () => {
     )
   })
 
-  it('stop() in first rule prevents any subsequent rules from firing', () => {
-    fc.assert(
+  it('stop() in first rule prevents any subsequent rules from firing', async () => {
+    await fc.assert(
       fc.asyncProperty(fc.integer({ min: 1, max: 20 }), async (ruleCount) => {
         const fact: Fact = { counter: 0, touched: [] }
         const engine = new RuleEngine(fact, { logger: silentLogger })
@@ -120,8 +120,8 @@ describe('RuleEngine properties', () => {
     )
   })
 
-  it('no rules — run() resolves without error and fact is unchanged', () => {
-    fc.assert(
+  it('no rules — run() resolves without error and fact is unchanged', async () => {
+    await fc.assert(
       fc.asyncProperty(fc.record({ counter: fc.integer(), touched: fc.array(fc.string()) }), async (input) => {
         const fact: Fact = { counter: input.counter, touched: [...input.touched] }
         const engine = new RuleEngine(fact, { logger: silentLogger })
@@ -133,8 +133,8 @@ describe('RuleEngine properties', () => {
     )
   })
 
-  it('removeRule — a removed rule never fires', () => {
-    fc.assert(
+  it('removeRule — a removed rule never fires', async () => {
+    await fc.assert(
       fc.asyncProperty(fc.array(fc.integer({ min: 0, max: 99 }), { minLength: 2, maxLength: 10 }), fc.integer({ min: 0, max: 9 }), async (ids, removeIndex) => {
         const uniqueIds = Array.from(new Set(ids))
         fc.pre(uniqueIds.length >= 2)
