@@ -70,7 +70,7 @@
     "@types/node": "22.20.8",
     "@typescript/typescript6": "6.0.2",
     "@vitest/coverage-v8": "5.1.2",
-    "fast-check": "4.11.0",
+    "fast-check": "5.0.1",
     "open-cli": "9.0.0",
     "pkgroll": "2.29.1",
     "publint": "0.3.25",
